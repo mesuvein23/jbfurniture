@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<form action="" class="container">
+    <div class="row col-md-6">
+        <div class="col">
+        <label for="first-name">First Name</label>
+          <input type="text" class="form-control" placeholder="First name" aria-label="First name">
+        </div>
+        <div class="col">
+        <label for="last-name">Last Name</label>
+          <input type="text" class="form-control" placeholder="Last name" aria-label="Last name">
+        </div>
+    </div>
+
+    <div class="row col-md-6">
+        <label for="email">Email</label>
+        <div class="col">
+          <input type="email" class="form-control" placeholder="Please input your email" aria-label="Email">
+        </div>
+    </div>
+
+
+    <div class="row col-md-6">
+        <div class="col">
+            <label for="country">Country</label>
+            <input type="text" class="form-control" placeholder="First name" aria-label="First name">
+        </div>
+        
+        <div class="col">
+            <label for="state">State</label>
+            <select id="inputState" class="form-select">
+              <option selected>Choose...</option>
+              <option>Bagmati</option>
+            </select>
+          </div>
+        
+    </div>
+
+    <div class="row col-md-6">
+        <div class="col">
+            <label for="city">City</label>
+            <input type="text" class="form-control" placeholder="Last name" aria-label="Last name">
+        </div>
+
+        <div class="col">
+          <label for="zip">Zip</label>
+          <input type="text" class="form-control" placeholder="Zipcode" aria-label="">
+        </div>
+    </div>
+
+    <div class="row col-md-6">
+        <div class="col">
+            <label for="inputAddress" class="form-label">Address 1</label>
+            <input type="text" class="form-control" id="inputAddress" placeholder="1234 Main St">
+        </div>
+    </div>  
+
+    <div class="row col-md-6">
+        <div class="col">
+            <label for="inputAddress2" class="form-label">Address 2</label>
+            <input type="text" class="form-control" id="inputAddress2" placeholder="Apartment, studio, or floor">
+        </div>
+    </div>
+  
+    <div class="col-3">
+        <button type="submit" class="btn btn-primary">Sign in</button>
+    </div>
+    
+
+
+</form>
+
+{% endblock content %}

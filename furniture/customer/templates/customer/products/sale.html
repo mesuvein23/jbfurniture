@@ -1,0 +1,16 @@
+<div class="">
+    <h1>Sale</h1>
+    <hr>
+    
+    <div class="image-container">
+        {% for item in sale_products %}
+        <div class="image-grid">
+          <a href="{{ item.get_url }}" class="text-decoration-none">
+              <img src="{{ item.images.url }}" alt="{{item.product_name}}" class="image-item">
+              <div class="lay">{{item.product_name}}</div>
+          </a>    
+        </div>
+      {% endfor %}
+    </div> 
+        
+</div>

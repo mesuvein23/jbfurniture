@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+    <h3 class="row justify-content-center">Add Products</h3>
+    <form method="POST" enctype="multipart/form-data" class="container-sm" action="{% url 'addproduct' %}">
+        {% csrf_token %}
+        <div class="col-md-6">
+            <label for="name">Product Title</label>
+            <input type="text" class="form-control" name="product_name" placeholder="enter your name">
+        </div>
+        
+        <div class="col-md-6">
+            <label for="description">Category</label>
+            <select name="category" class="form-control">
+                {% for category in categories %}
+                    <option value="{{ category.id }}">{{ category.category_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-6">
+            <label for="address">Slug</label>
+            <input type="text" name="productslug" placeholder="" class="form-control">
+        </div>
+
+        <div class="col-md-6">
+            <label for="description">Description</label>
+            <input type="text" name="description" placeholder="enter you product dettails" class="form-control">
+        </div>
+
+        <div class="col-md-6">
+            <label for="specification">Specification</label>
+            <input type="text" name="specification" placeholder="enter you product dettails" class="form-control">
+        </div>
+
+        <div class="col-md-6">
+            <label for="image">Image</label>
+            <input type="file" name="images" src="" class="form-control">
+        </div>
+
+        <div class="col-md-6">
+            <label for="quantity">Stock</label>
+            <input type="number" name="stock" placeholder="enter you markedprice" class="form-control">
+        </div>
+
+        <div class="col-md-6">
+            <label for="price"> Price</label>
+            <input type="number" name="price" placeholder="enter you markedprice" class="form-control">
+        </div>
+
+        <div class="col-md-6">
+            <input type="checkbox" id="newarrivals" name="is_available" value="1">
+            <label for="newarrivals">Is available</label><br>
+        </div>
+
+        
+        <input type="submit" class="btn btn-primary" value="submit">
+        </div>
+    </form>
+
+
+{% endblock content %}

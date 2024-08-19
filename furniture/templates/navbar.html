@@ -1,0 +1,90 @@
+{% load static %}
+
+<div class="navbarContainer">
+  <nav class="navbar navbar-expand-lg">
+        <a class="navbar-brand" href="{% url 'home' %}">
+          <img src="{% static 'images/jblogo.jpg' %}" alt="jblogo">
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link active" aria-current="page" href="{% url 'home' %}">Home</a>
+            </li>
+          
+            <li class="nav-item dropdown" id="dropdown">
+              <a class="nav-link" href="" id="dropbtn" role="button" aria-expanded="false">
+                Products
+              </a>
+              
+              <ul class="dropdown-menu">
+                {% for item in allcategories %}
+                  <li>
+                    <a class="dropdown-item" href="{{ item.get_url }}">{{ item.category_name }}</a>
+                  </li>
+                {% endfor %}  
+                
+              </ul>
+            </li>
+
+            <li class="nav-item dropdown" id="dropdown">
+              <a class="nav-link" href="{% url 'interiors' %}" id="dropbtn" role="button" aria-expanded="false">
+                Interiors
+              </a>
+              
+            </li>
+    
+            <!-- <li class="nav-item">
+              <a class="nav-link" href="{% url 'aboutus' %}">About Us</a>
+            </li> -->
+
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'sale' %}">Sale</a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'contact' %}">Contact</a>
+            </li>
+
+            <li class="nav-item">
+              <a href="{% url 'cart' %}">
+                <span class="material-symbols-outlined">
+                  shopping_cart
+                  </span>
+              </a>
+              
+            </li>
+
+            <div id="myOverlay" class="overlay">
+              <span class="closebtn" onclick="closeSearch()" title="Close Overlay">×</span>
+              <div class="overlay-content">
+                <form role="search" method="get" action="{% url 'search' %}">
+                  <input type="text" placeholder="Search.." name="query">
+                  <button type="submit"><i class="fa fa-search"></i></button>
+                </form>
+              </div>
+            </div>
+
+            <li class="nav-item">
+              <a onclick="openSearch()" class="openSrch"> 
+                <span class="material-symbols-outlined">
+                  search
+                  </span>
+              </a>
+            </li>
+           
+          </ul>
+
+         
+
+        </div>
+  </nav>
+</div>
+     
+
+   
+

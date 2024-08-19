@@ -1,0 +1,19 @@
+{% load static %}
+
+<div>
+    <div class="">
+          <h1 class="headerCategory">Categories</h1>
+          <hr>
+    
+      <div class="owl-carousel owl-theme">
+        {% for cate in allcategories %} 
+          <div class="item">
+            <a href="{{ cate.get_url }}">
+              <img src="{{ cate.category_image.url }}" class="imgCarousel"  alt="categoryyimage">
+            </a>
+            <p>{{ cate.category_name }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+</div>

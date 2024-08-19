@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    <title>{{ single_product.product_name }}</title>
+{% endblock title %}
+{% block content %}
+
+<header>
+  <!-- Heading -->
+  <div class="py-2">
+      <div class="container">
+          <!-- Breadcrumb -->
+          <nav aria-label="breadcrumb">
+              <ol class="breadcrumb">
+                  <li class="breadcrumb-item"><a href="#" class="">Home</a></li>
+                  <li class="breadcrumb-item"><a href="{{ single_product.category.get_url }}">{{ single_product.category }}</a></li>
+                  <li class="breadcrumb-item active" aria-current="page"><u>{{ single_product.product_name }}</u></li>
+              </ol>
+          </nav>
+          <!-- Breadcrumb -->
+      </div>
+  </div>
+  <!-- Heading -->
+</header>
+
+  <!-- content -->
+  <section class="py-5">
+    <div class="container my-5">
+      <div class="row gx-5">
+          <aside class="col-lg-6">
+              <div class="border rounded-4 mb-3">
+                  <a data-fslightbox="mygallery" target="_blank" data-type="image" href="{{ single_product.images.url }}">
+                      <img style="max-width: 100%; height: auto;" class="rounded-4" src="{{ single_product.images.url }}" alt="{{ single_product.product_name }}">
+                  </a>
+              </div>
+              <div class="d-flex justify-content-center mb-3">
+                  <a data-fslightbox="mygallery" class="border mx-1 rounded-2" target="_blank" data-type="image" href="{{ single_product.images.url }}">
+                      <img width="60" height="60" class="rounded-2" src="{{ single_product.images.url }}" alt="Thumbnail">
+                  </a>
+                  <!-- Additional thumbnails can be added similarly -->
+              </div>
+              <!-- thumbs-wrap.// -->
+              <!-- gallery-wrap .end// -->
+          </aside>
+          <main class="col-lg-6">
+              <div class="ps-lg-3">
+                  <h1 class="title text-dark">
+                      {{ single_product.product_name }}
+                  </h1>
+                  <div class="d-flex flex-row my-3 align-items-center"> 
+                      
+                      {% if single_product.stock > 0 %}
+                          <span class="text-muted"><i class="fas fa-shopping-basket fa-sm mx-1"></i>{{ single_product.stock }}</span>
+                          <span class="text-success ms-2">In stock</span>
+                      {% else %}
+                          <span class="text-danger ms-2">Out of Stock</span>
+                      {% endif %}
+                  </div>
+  
+                  <div class="mb-3">
+                      <span class="h5">{{ single_product.price }}</span>
+                      <span class="text-muted">/per item</span>
+                  </div>
+  
+                  <p>
+                    <p class="desc">
+                      {{ single_product.description | safe | truncatechars_html:50}}
+                  </p>
+  
+                  <div class="row">
+                      <div class="col-md-4 col-6">
+                          <label class="mb-2">Size</label>
+                          <select class="form-select border border-secondary" style="height: 35px;">
+                              <option>Single</option>
+                              <option>Double</option>
+                              <option>Queen</option>
+                              <option>King</option>
+                          </select>
+                      </div>
+                      <!-- col.// -->
+                  </div>
+  
+                  <hr />
+  
+                  <div class="row mb-4">
+                      <div class="col-md-6">
+                        {% if single_product.stock > 0 %}
+                            {% if in_cart %}
+                                <a href="#" class="btn btn-success shadow-0">
+                                    Added To Cart <i class="fas fa-check"></i>
+                                </a>
+                                <a href="{% url 'cart' %}" class="btn btn-success shadow-0">View Cart</a>
+                            {% else %}
+                                <a href="{% url 'buynow' %}" class="btn btn-warning shadow-0">Buy now</a>
+                                <a href="{% url 'add_cart' single_product.id %}" class="btn btn-primary shadow-0">
+                                    <i class="me-1 fa fa-shopping-basket"></i>Add to cart
+                                </a>
+                            {% endif %}
+
+                        {% else %}
+                            <div class="alert alert-warning" role="alert">
+                                <h5>Out Of Stock</h5>
+                            </div>
+                        {% endif %}
+                    
+
+
+                      </div>
+                  </div>
+              </div>
+          </main>
+      </div>
+  </div>
+  
+  </section>
+  <!-- content -->
+  
+  <section class="bg-light py-4">
+      <div class="row justify-content-center">
+        <div class="col-lg-8 mb-4">
+          <div class="border rounded-2 px-3 py-2 bg-white text-center">
+            <!-- Pills navs -->
+            <ul class="nav nav-pills nav-justified mb-3" id="ex1" role="tablist">
+              <li class="nav-item" role="presentation">
+                <a class="nav-link active" id="ex1-tab-1" data-bs-toggle="pill" href="#ex1-pills-1" role="tab" aria-controls="ex1-pills-1" aria-selected="true">Specification</a>
+              </li>
+            </ul>
+            <!-- Pills navs -->
+  
+            <!-- Pills content -->
+            <div class="tab-content" id="ex1-content">
+              <div class="tab-pane fade show active" id="ex1-pills-1" role="tabpanel" aria-labelledby="ex1-tab-1">
+                <div class="text-start">
+                  {{ single_product.specification | safe }}  
+                </div>
+              </div>
+            </div>
+            <!-- Pills content -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+
+{% endblock content %}
+
+

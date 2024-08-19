@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    {% block title %}
+      <title></title>
+    {% endblock title %}
+
+    {% include 'layouts.html' %}
+
+
+    {% block customcss %}
+   
+    {% endblock customcss %}
+
+  </head>
+
+  <body>
+
+    <header>
+    {% include 'navbar.html' %}
+
+
+    </header>
+
+    
+
+    {% block content %}
+        
+
+
+
+
+
+
+
+
+
+
+    
+    {% endblock content %}
+    
+    <footer>
+
+      {% include 'footer.html' %}
+    
+    </footer>
+   
+
+  </body>
+  
+
+    {% block script %}
+      
+    {% endblock script %}
+
+
+
+</html>

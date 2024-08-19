@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}
+        <title>Sale</title>
+
+{% endblock title %}
+
+{% block content %}
+<div class="saleContainer">
+    <header>
+        <!-- Heading -->
+        <div class="py-2">
+            <!-- Breadcrumb -->
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#" class="">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><u>Sale</u></li>
+                    </ol>
+                </nav>
+            <!-- Breadcrumb -->
+        </div>
+        <!-- Heading -->
+    </header>
+    
+
+    <section class="saleSection">
+        <div>
+            <h1>Sale</h1>
+            <hr>
+            <div class="row">
+                {% for item in sale_products %}
+                <div class="col-lg-3 col-md-6 mb-3">
+                    <a href="{{ item.get_url }}">
+                        <div class="card h-100">
+                            <img src="{{ item.images.url }}" alt="Product Image" class="saleProductImage">
+                            <div class="card-body">
+                                <h5>{{ item.product_name }}</h5>
+                                <p>Rs: {{ item.price }}</p>
+                                <div>
+                                    {% if item.stock > 0 %}
+                                        <button class="btn btn-light addToCartBtn" data-product="{{ item.id }}">Add to Cart</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+       
+    </section>
+
+</div>
+
+
+
+
+
+{% endblock content %}

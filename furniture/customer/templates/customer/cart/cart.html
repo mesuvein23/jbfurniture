@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  <title>Cart</title>
+{% endblock title %}
+
+{% block content %}
+<div class="container">
+  <div class="row">
+    <div class="col-lg-12">
+      <div class="box-element">
+        <a class="btn btn-outline-dark" href="{% url 'home' %}">&#x2190; Continue Shopping</a><br>
+      </div>
+
+      <br>
+
+      {% if cart_items %}
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Image</th>
+              <th scope="col">Title</th>
+              <th scope="col">Quantity</th>
+              <th scope="col">Price</th>
+              <th scope="col">Total</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in cart_items %}
+            <tr class="bodd product_data">
+              <th scope="row">{{ item.product.id }}</th>
+              <td><img class="row-image" src="{{ item.product.images.url }}" alt="{{ item.product.product_name }}" style="height: 50px; width: 50px;"></td>
+              <td>{{ item.product.product_name }}</td>
+              <td>
+                <div class="input-group">
+                  <a href="{% url 'remove_cart' item.product.id %}" class="btn btn-light" type="button">-</a>
+                  <input type="text" name="quantity" class="form-control qty-input" value="{{ item.quantity }}" style="width: 50px; text-align: center; float: inline-start;" readonly>
+                  <a href="{% url 'add_cart' item.product.id %}" class="btn btn-light" type="button">+</a>
+                </div>
+              </td>
+              <td>${{ item.product.price }}</td>
+              <td>${{ item.sub_total }}</td>
+              <td>
+                <a href="{% url 'remove_cart_items' item.product.id %}" class="btn btn-danger">
+                  Remove
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <h5>Total: Rs {{ total }}</h5>
+
+        <a href="{% url 'checkout' %}" class="btn btn-outline-dark">Checkout</a>
+
+      {% else %}
+        <h2 style="text-align: center;">Your Shopping Cart is Empty</h2>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock content %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<script src="https://cdn.tiny.cloud/1/zktjshzuc8k0jol245z7xjfol9qd8n6pafq28tzp2fwqjttm/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+
+
+    <h3 class="row justify-content-center">Add Products</h3>
+    <div>
+        <form method="POST" enctype="multipart/form-data" class="container-sm" action="{% url 'addinterior' %}">
+            {% csrf_token %}
+            <div class="col-md-6">
+                <label for="name">Product Title</label>
+                <input type="text" class="form-control" name="interior_title" placeholder="enter your name">
+            </div>
+
+            <div class="col-md-6">
+                <label for="address">Slug</label>
+                <input type="text" name="slug" placeholder="" class="form-control">
+            </div>
+
+            <div class="col-md-6">
+                <label for="description">Description</label>
+                <textarea name="description" id="textarea" placeholder="Enter your product details" class="form-control"></textarea>
+            </div>
+    
+            <div class="col-md-6">
+                <label for="image">Image</label>
+                <input type="file" name="interior_images" src="" class="form-control">
+            </div>
+            
+            <div>
+            <input type="submit" class="btn btn-primary" value="submit">
+            </div>
+        </form>
+    </div>
+    
+
+    <!-- Place the first <script> tag in your HTML's <head> -->
+
+<!-- Place the following <script> and <textarea> tags your HTML's <body> -->
+    <script>
+    tinymce.init({
+        selector: 'textarea',
+        plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount checklist mediaembed casechange export formatpainter pageembed linkchecker a11ychecker tinymcespellchecker permanentpen powerpaste advtable advcode editimage advtemplate ai mentions tinycomments tableofcontents footnotes mergetags autocorrect typography inlinecss markdown',
+        toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat',
+        tinycomments_mode: 'embedded',
+        tinycomments_author: 'Author name',
+        mergetags_list: [
+        { value: 'First.Name', title: 'First Name' },
+        { value: 'Email', title: 'Email' },
+        ],
+        ai_request: (request, respondWith) => respondWith.string(() => Promise.reject("See docs to implement AI Assistant")),
+    });
+    </script>
+
+  
+      
+
+{% endblock content %}
