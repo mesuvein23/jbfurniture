@@ -81,12 +81,12 @@ WSGI_APPLICATION = 'furniture.wsgi.application'
 
 DATABASES = {
     "default": {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'shopping',
-        'USER': 'admin',
-        'PASSWORD': 'login23',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'jbfurniture',
+        'USER': 'root',
+        'PASSWORD': 'login23$',
         'HOST': '127.0.0.1',
-        'PORT': '5432'
+        'PORT': '3306'
     }
 }
 
