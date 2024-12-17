@@ -1,0 +1,40 @@
+.saleContainer{
+    margin-left: 100px;
+    margin-right: 100px;
+}
+
+
+.saleContainer img:hover{ 
+    transform: scale(1.1); /* Scales the image to 110% of its original size */
+    transition: transform 0.3s ease; /* Smooth transition effect */
+
+}
+
+.saleContainer a{
+    text-decoration: none;
+    text-align: center;
+}
+
+.row{
+    display: flex;
+
+}
+
+.left{
+    flex:35%;
+}
+
+.right{
+    flex:65%;
+}
+
+.saleSection h1{
+    font-family: Arvo, serif;
+    text-align: center;
+}
+
+.saleProductImage{
+    height: auto; 
+    object-fit: cover;
+}
+
