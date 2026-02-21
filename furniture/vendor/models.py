@@ -2,6 +2,7 @@ from django.db import models
 from tinymce.models import HTMLField
 from django.contrib.auth.models import User
 from django.urls import reverse
+import datetime
 
 # Create your models here.
 
@@ -15,13 +16,26 @@ class Base(models.Model):
     class Meta:
         abstract = True
 
-         
+class Profile(models.Model):
+    # Links to the built-in Django User
+    GENDER_CHOICES = [
+        ('M', 'Male'),
+        ('F', 'Female'),
+        ('O', 'Other'),
+    ]
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    contact_no = models.CharField(max_length=15, help_text="Enter phone number")
+    address = models.TextField(blank=True, null=True) # Textfield allows for multi-line input
+    gender = models.CharField(max_length=1, choices=GENDER_CHOICES, blank=True, null=True)
 
+    def __str__(self):
+        return f"{self.user.username}'s Profile"
+    
 class Category(models.Model):
     category_name = models.CharField(max_length=100, unique=True)
     slug= models.SlugField(max_length=100,unique=True)
     description = HTMLField(max_length=255,blank=True)
-    category_image = models.ImageField(upload_to='images/', null=True, default="")
+    category_image = models.ImageField(upload_to='category_images/', null=True, default="")
 
     class Meta:
         verbose_name = 'category'
@@ -41,29 +55,54 @@ class Product(models.Model):
     description = HTMLField()
     specification = HTMLField(default='')
     price = models.IntegerField()
-    images = models.ImageField(upload_to='media')
     stock = models.IntegerField()
     is_available = models.BooleanField(default=True)
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
     created_date = models.DateTimeField(auto_now_add=True)
-    modified_date = models.DateTimeField(auto_now_add=True)
+    modified_date = models.DateTimeField(auto_now=True)
 
     def get_title(self):
         return self.product_name
 
     def get_url(self):
         return reverse('products_detail', args=[self.category.slug, self.slug])
+    
+    def get_first_image(self):
+        """Helper method to get the first image"""
+        first_image = self.product_images.first()
+        return first_image.image.url if first_image else None
 
     def __str__(self):
         return self.product_name
-    
-class Interior(models.Model):
-    interior_title = models.CharField(max_length=200, unique= True)
-    slug = models.SlugField(max_length=200, unique=True)
-    interior_description = HTMLField()
-    interior_images = models.ImageField(upload_to='media')
+
+class ProductImage(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE,related_name='product_images')
+    image = models.ImageField(upload_to='products/')
+    uploaded_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.interior_title
+        return f"Image for {self.product.product_name}"
+
+class Blog(models.Model):
+    blog_title = models.CharField(max_length=200, unique= True)
+    slug = models.SlugField(max_length=200, unique=True)
+    blog_description = HTMLField()
+    blog_images = models.ImageField(upload_to='media')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.blog_title
+    
+class Services(models.Model):
+    services_title = models.CharField(max_length=200, unique= True)
+    services_slug = models.SlugField(max_length=200, unique=True)
+    services_description = HTMLField()
+    services_images = models.ImageField(upload_to='media')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.services_title
 
 

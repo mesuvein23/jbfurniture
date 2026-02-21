@@ -1,5 +1,4 @@
 from django.shortcuts import render,redirect
-from django.views.generic import ListView
 from . models import *
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -13,31 +12,38 @@ from django.core.paginator import Paginator
 # Create your views here.
 def home(request):
     sale_products = Product.objects.filter(is_available=True)
-    return render(request, 'customer/home.html', {'sale_products':sale_products})
-
+    all_interio =  Blog.objects.all()
+    return render(request, 'customer/main/home.html', {'sale_products':sale_products,'all_interio':all_interio})
 
 def sale_products(request):
     sale_products = Product.objects.filter(is_available=True)
-    return render(request, 'customer/products/sale_products.html', {'sale_products':sale_products})
+    return render(request, 'customer/products/allsale_products.html', {'sale_products':sale_products})
 
 def contact(request):
-    return render(request, 'customer/contact.html')
-
-def interiors(request):
-    all_interio =  Interior.objects.all()
-    return render(request, 'customer/interiors/interiors.html', {'all_interio':all_interio })
+    return render(request, 'customer/main/contact.html')
 
 def aboutus(request):
-    return render(request, 'customer/aboutus.html')
-    
+    return render(request, 'customer/main/aboutus.html')
+
+def reviews(request):
+    return render(request, 'customer/products/review_page.html')
+
+def blogs(request):
+    all_interio =  Blog.objects.all()
+    return render(request, 'customer/main/blogs/all_blogs.html', {'all_interio':all_interio})
+
+def blogs_detail(request, slug):
+    all_blog = Blog.objects.get(slug=slug)    
+    return render(request, 'customer/main/blogs/blog.html', {'all_blog': all_blog})
 
     
 def HandleSearchData(request):
     query=request.GET['query']
     if not query:
         search_data=Product.objects.none()
-        messages.warning("enter the  proper search query")
-        return render(request,'search.html',{'search',search_data})
+        messages.warning(request, "Enter the  proper search query")
+        return render(request,'customer/search.html',{'search':search_data})
+    
     elif len(query)>72:
         messages.warning(request,"the search query doesnot exits")
         return render(request,'search.html')
@@ -46,11 +52,12 @@ def HandleSearchData(request):
         title=Product.objects.filter(product_name__icontains=query)
         description=Product.objects.filter(description__icontains=query)
         search_data=title.union(description)
-        return render(request,'customer/search.html',{'search':search_data})
+        return render(request,'customer/main/search.html',{'search':search_data})
     
-def buynow(request):
-    return render(request, 'customer/order/buynow.html')
-    
+
+def services(request):
+    services = Services.objects.all()
+    return render(request, 'main/ourservices.html') 
 
 def products(request, category_slug=None):
     categories = None
@@ -61,22 +68,28 @@ def products(request, category_slug=None):
         categories = get_object_or_404(Category, slug=category_slug)
         products = Product.objects.filter(category = categories, is_available=True)
         product_count = products.count()
+        paginator = Paginator (products,9)
+        page_number = request.GET.get('page')
+        page_obj = paginator.get_page(page_number)
+        total_pages = paginator.num_pages
         
 
     else:
         products = Product.objects.all().filter(is_available=True)
         product_count = products.count()
         print(products)
+    
+    
 
-    return render(request, 'customer/products/product.html', { 'products' : products, 'categories' : categories})
+    return render(request, 'customer/products/product.html', { 'products' : products,'page_obj':page_obj, 'total_pages':total_pages, 'categories' : categories})
 
 def categories(request):
     categories = Category.objects.all()
     return render(request, 'customer/categories/categories.html', {'categories' :categories})
 
-# def categories_display(request):
-#     categories = Category.objects.all()
-#     return render(request, 'customer/home.html', {'categories' :categories})
+def categories_display(request):
+    categories = Category.objects.all()
+    return render(request, 'customer/main/home.html', {'categories' :categories})
 
 def show_categories_item(request,category_slug):
     categories = Category.objects.filter(slug = category_slug)
@@ -175,9 +188,15 @@ def checkout(request, total =0, quantity=0, cart_items=None):
 
     return render(request, 'customer/cart/checkout.html', {'total':total, 'quantity':quantity, 'cart_items':cart_items})
 
+def buynow(request):
+    return render(request, 'customer/order/buynow.html')
 
 def placeorder(request,  total =0, quantity=0, cart_items=None):
-    cart = Cart.objects.get(cart_id = _cart_id(request))
+    try:
+        cart = Cart.objects.get(cart_id = _cart_id(request))
+    except Cart.DoesNotExist:
+        return redirect('/')
+    
     cart_items = CartItem.objects.filter(cart=cart, is_active = True)
 
     for cart_item in cart_items:
@@ -186,6 +205,7 @@ def placeorder(request,  total =0, quantity=0, cart_items=None):
         quantity += cart_item.quantity
     
     if request.method == 'POST':
+        # saveorder
         neworder = Order()
         neworder.fname = request.POST.get('fname')
         neworder.lname = request.POST.get('lname')
@@ -201,24 +221,36 @@ def placeorder(request,  total =0, quantity=0, cart_items=None):
         neworder.save()
 
 
-        # generate invoice order
-        yr = int(datetime.date.today().strftime('%Y'))
-        dt = int(datetime.date.today().strftime('%d'))
-        mt = int(datetime.date.today().strftime('%m'))
-        d = datetime.date(yr,mt,dt)
+        # generate invoice order or tracking number
+        # yr = int(datetime.date.today().strftime('%Y'))
+        # dt = int(datetime.date.today().strftime('%d'))
+        # mt = int(datetime.date.today().strftime('%m'))
+        d = datetime.date.today()
         current_date = d.strftime("%Y%d%m")
         order_number = current_date +str(neworder.id)
-
         neworder.tracking_no = order_number
         neworder.save()
 
-        subject = 'JB Furniture'
-        message = f'Hi {OrderItem.product}, You received a new order.'
+        # create orderitem entries
+        for cart_item in cart_items:
+            OrderItem.objects.create(
+                order=neworder,
+                product=cart_item.product,
+                quantity=cart_item.quantity,
+                product_price=cart_item.product.price
+            )
+        
+        #sending email using all ordered products
+        product_list = ", ".join([item.product.product_name for item in cart_items])
+        subject = 'JB Furniture - New Order Received'
+        message = f'Hi, you received a new order containing: {product_list}.'
         email_from = settings.EMAIL_HOST_USER
-        recipient_list = ['suveen129@gmail.com']
+        recipient_list = ['jayabarahifurniture@gmail.com']
         send_mail( subject, message, email_from, recipient_list )
     
         cart_items.delete()
-
-    return redirect('/')
+    
+        return redirect('/home/')
+    else:   
+        return redirect('/')
 

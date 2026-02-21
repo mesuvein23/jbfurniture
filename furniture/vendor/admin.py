@@ -2,6 +2,10 @@ from django.contrib import admin
 from vendor.models import *
 # Register your models here.
 
+admin.site.site_header = "JB Furniture Admin"
+admin.site.site_title = "JB Furniture Dashboard"
+admin.site.index_title = "JB Furniture"
+
 
 # Register your models here.
 class CategoryAdmin(admin.ModelAdmin):
@@ -12,10 +16,10 @@ class ProductAdmin(admin.ModelAdmin):
     list_display = ('product_name', 'price', 'stock', 'category', 'modified_date', 'is_available') 
     prepopulated_fields = {'slug': ('product_name',)}
 
-class InteriorAdmin(admin.ModelAdmin):
-    list_display = ('interior_title', 'slug', 'interior_images', 'interior_description') 
-    prepopulated_fields = {'slug': ('interior_title',)}
+class BlogAdmin(admin.ModelAdmin):
+    list_display = ('blog_title', 'slug', 'blog_images', 'blog_description') 
+    prepopulated_fields = {'slug': ('blog_title',)}
 
 admin.site.register(Category,CategoryAdmin)
 admin.site.register(Product,ProductAdmin)
-admin.site.register(Interior,InteriorAdmin)
+admin.site.register(Blog,BlogAdmin)

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     {% block title %}
-        <title>Admin</title>
+        <title>Admin Dashboard</title>
     {% endblock title %}
 
     <meta charset="utf-8">
@@ -20,10 +20,12 @@
 </head>
 <body>
     
+    <div class="container">
+        {% block admincontent %}
 
-    {% block content %}
-
-    {% endblock content %}
+        {% endblock admincontent %}
+    </div>
+    
 </body>
     
 {% block script %}

@@ -1,4 +1,4 @@
-from django.shortcuts import render,redirect
+from django.shortcuts import render,redirect,get_object_or_404
 from django.views.generic import TemplateView,ListView,UpdateView,DetailView,CreateView,DeleteView
 from . models import *
 from django.contrib import messages
@@ -12,17 +12,33 @@ from django.core.mail import send_mail
 from django.urls import reverse_lazy
 from tinymce.models import HTMLField
 import re
+from django.contrib.auth.forms import UserCreationForm
+from .forms import RegistrationForm
 # Create your views here.
 
+def admindashboard(request):
+    """View to display all products"""
+    products = Product.objects.all().prefetch_related('product_images')
+    return render(request, 'vendor/admindashboard.html', {'object_list': products})
 
-class home(TemplateView):
-    template_name = 'vendor/home.html'
+def maindash(request):
+    return render(request, 'vendor/dashboard/main-dashboard.html')
 
-def vendor(request):
-    return render(request, 'vendor/admin/index.html') 
 
-def register(request):
-    return render(request, 'vendor/auth/register.html')
+# class home(TemplateView):
+#     template_name = 'vendor/admindashboard.html'
+
+class vendor(TemplateView):
+    template_name = 'vendor/admin/index.html'
+
+# def vendor(request):
+#     return render(request, 'vendor/admin/index.html') 
+
+class SignUpView(CreateView):
+    form_class = UserCreationForm
+    success_url = reverse_lazy("login")
+    template_name = "registration/signup.html"
+
 
 def is_valid_password(password):
             # Password criteria: Minimum length 8, at least one uppercase, one lowercase, one digit
@@ -33,44 +49,23 @@ def is_valid_password(password):
 
 def HandleRegister(request):
     if request.method == "POST":
-        # firstname = request.POST['fname']
-        # lastname = request.POST['lname']
-        username = request.POST['username']
-        email = request.POST['email']
-        pass1 = request.POST['password1']
-        pass2 =request.POST['password2']
+        form = RegistrationForm(request.POST)
+        if form.is_valid():
+            user = form.save(commit=False)
+            user.set_password(form.cleaned_data['password']) # Hashes the password
+            user.save()
+            messages.success(request, "Account created! Please login.")
+            return redirect('login')
+        else:
+            for error in form.errors.values():
+                messages.error(request, error)
+    else:
+        form = RegistrationForm()
+        
+    return render(request, 'vendor/auth/register.html', {'form': form})
 
-
-        user= User.objects.create_user(username, email, pass1)
-        return redirect('home')
-            
-            # if pass1!=pass2:
-            #         messages.error(request, "Password does not match!!")
-            #         return redirect('home')
-            # elif not is_valid_password(pass1):
-            #     messages.error(request, "Fill the criteria")
-            # elif not username.isalnum():
-            #     messages.error(request,"Username must be alphanumeric")
-            # elif len(username)<3:
-            #     messages.error(request,"username should be greater than 3 characters")    
-            # else:
-            #     user= User.objects.create_user(fname, lname, username, email, pass1, pass2, zip, phone)
-            #     subject = 'Order Placed Successfully'
-            #     message = f'Hi {user.username}, Thank you for registering in Jayabarahifurniture.'
-            #     email_from = settings.EMAIL_HOST_USER
-            #     recipient_list = [user.email, ]
-            #     send_mail( subject, message, email_from, recipient_list )
-            #     messages.success(request, "User registered successfully")
-            #     return redirect('home')
-            
-        # except Exception as e:
-        #     messages.error(request, f"An unexpected error occurred: {e}")
-        #     return redirect('home')
-
-    return render(request, 'vendor/vendorregister.html')
-
-class Login(TemplateView):
-    template_name = 'vendor/auth/login.html'
+def login(request):
+    return render(request, 'vendor/auth/login.html') 
 
 def HandleLogin(request):
     if request.method == "POST":
@@ -85,7 +80,7 @@ def HandleLogin(request):
             return redirect('vendor')
         else:
             messages.error(request, "Invalid Username or Password")   
-            
+            return redirect('login')
     
    
 def HandleLogout(request):
@@ -97,20 +92,21 @@ def HandleLogout(request):
 def add_category(request):
     if request.method == 'POST':
         # Access form fields
-        name = request.POST['category_name']
-        slug = request.POST['slug']
-        description = request.POST['description']
-        category_image = request.FILES.get('category_image', None)  # Use request.FILES for file uploads
-
-        # Print statements for debugging
-        print(name)
-        print(slug)
-        print(description)
-        print(category_image)
-
-        # Create the Category instance
         try:
-            allpost = Category.objects.create(
+            name = request.POST['category_name']
+            slug = request.POST['slug']
+            description = request.POST['category-description']
+            category_image = request.FILES.get('category_image', None)  # Use request.FILES for file uploads
+
+            # Basic validation (optional but recommended)
+            if not all([name, slug, description]):
+                return HttpResponse("Please fill in all required fields.")
+            
+            # Print statements for debugging
+            print(name, slug, description, category_image)
+        # Create the Category instance
+        
+            category = Category.objects.create(
                 category_name=name,
                 slug=slug,
                 description=description,
@@ -142,31 +138,43 @@ class CategoryDeleteView(DeleteView):
 
 def add_products(request):
     if request.method == 'POST':
-        p_name = request.POST['product_name']
-        p_slug = request.POST['productslug']
-        p_description = request.POST['description']
-        p_specification = request.POST['specification']
-        p_price = request.POST['price']
-        p_images = request.FILES.get('images')
-        p_stock = request.POST['stock']
-        p_available = request.POST['is_available']
-        p_category_id = request.POST['category']
-
         try:
+            # get form data
+            p_name = request.POST['product_name']
+            p_slug = request.POST['productslug']
+            p_description = request.POST['product-description']
+            p_specification = request.POST['product-specification']
+            p_price = request.POST['price']
+            p_stock = request.POST['stock']
+            p_available = request.POST['is_available'] == '1'
+            p_category_id = request.POST['category']
 
-            p_category = Category.objects.get(id=p_category_id)
+            # Validation
+            if not all([p_name, p_slug, p_description, p_price, p_stock, p_category_id]):
+                messages.error(request, "Please fill in all required fields.")
+                return render(request, 'vendor/products/addproduct.html', {
+                    'categories': Category.objects.all()
+                })
             
-            allproduct = Product.objects.create(
+            # Get category
+            p_category = get_object_or_404(Category, id=p_category_id)
+            
+
+            # create product
+            product = Product.objects.create(
                 product_name = p_name,
                 slug=p_slug,
                 description=p_description,
                 specification=p_specification,
                 price=p_price,
-                images=p_images,
                 stock=p_stock,
                 is_available=p_available,
                 category=p_category,
             )
+
+            image_files = request.FILES.getlist('images')
+            for image in image_files:
+                ProductImage.objects.create(product=product, image=image)
 
             # Optionally redirect to a success page or back to the form
             return HttpResponse("Product added successfully!")
@@ -178,10 +186,11 @@ def add_products(request):
     categories = Category.objects.all()   
     return render(request, 'vendor/products/addproduct.html', {'categories': categories})
 
+def products_list(request):
+    """View to display all products"""
+    products = Product.objects.all().prefetch_related('product_images')
+    return render(request, 'vendor/products/show_product.html', {'object_list': products})
 
-class ProductListView(ListView):
-    model = Product
-    template_name = 'vendor/products/show_product.html'
 
 class ProductDeleteView(DeleteView):
     model = Product
@@ -189,20 +198,20 @@ class ProductDeleteView(DeleteView):
     template_name = 'vendor/delete.html'  # Template for confirmation
 
 
-def addinterio(request):
+def addblog(request):
     if request.method == 'POST':
-        title = request.POST['interior_title']
-        slug = request.POST['slug']
-        description = request.POST['description']
-        images = request.FILES.get('interior_images')
+        title = request.POST['blog_title']
+        slug = request.POST['blog_slug']
+        description = request.POST['blog_description']
+        images = request.FILES.get('blog_images')
 
 
         try:
-            allinterior = Interior.objects.create(
-                interior_title = title,
+            allinterior = Blog.objects.create(
+                blog_title = title,
                 slug=slug,
-                interior_description=description,
-                interior_images=images,
+                blog_description=description,
+                blog_images=images,
             )
 
             # Optionally redirect to a success page or back to the form
@@ -212,7 +221,6 @@ def addinterio(request):
             # Handle any unexpected errors
             return HttpResponse(f"An error occurred: {e}")
 
-    return render(request, 'vendor/interiors/addInterior.html')
+    return render(request, 'vendor/blogs/addblogs.html')
+
     
-
-

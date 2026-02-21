@@ -1,0 +1,70 @@
+{% load static %}
+
+
+{% block content %}
+
+<section class="mt-5 mb-4">
+  <div class="container text-dark">
+    <header class="mb-4">
+      <h3>Blog posts</h3>
+    </header>
+
+    <div class="owl-carousel owl-theme">
+      {% for i in all_interio %}
+      <div class="item">
+        <article>
+          <a href="#" class="img-fluid">
+            <img class="rounded w-100" src="{{ i.blog_images.url }}" style="object-fit: cover; height: 200px;" />
+          </a>
+          <div class="mt-2 text-muted small d-block mb-1">
+            <span>
+              <i class="fa fa-calendar-alt fa-sm"></i>
+            </span>
+            <a href="#">
+              <h6 class="text-dark">{{ i.interior_title }}</h6>
+            </a>
+            <p>{{ i.interior_description | safe | truncatewords:20}}</p>
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<script>
+  $(document).ready(function(){
+    $('.owl-carousel').owlCarousel({
+      loop: false,
+      margin: 20,
+      nav: true,
+      navText: ['<i class="fa fa-chevron-left"></i>', '<i class="fa fa-chevron-right"></i>'],
+      dots: true,
+      autoplay: true,
+      autoplayTimeout: 4000,
+      autoplayHoverPause: true,
+      smartSpeed: 800,
+      responsive: {
+        0: {
+          items: 1,
+          nav: true
+        },
+        600: {
+          items: 2,
+          nav: true
+        },
+        768: {
+          items: 3,
+          nav: true
+        },
+        1000: {
+          items: 4,
+          nav: true
+        }
+      }
+    });
+  });
+</script>
+
+
+{% endblock content %}

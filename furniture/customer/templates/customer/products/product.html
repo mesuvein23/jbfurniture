@@ -2,76 +2,102 @@
 {% load static %}
 
 {% block title %}
-    <title>Products</title>
+<title>Products</title>
 {% endblock title %}
 
 {% block customcss %}
 {% endblock customcss %}
 
 {% block content %}
-
-<div class="">
-  <header class="container">
+<div class="py-4">
+  <div class="container">
     <!-- Heading -->
-    <div class="py-2">
-            <!-- Breadcrumb -->
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{% url 'home' %}" class="">Home</a></li>
-                    <li class="breadcrumb-item active" aria-current="page"><u>Products</u></li>
-                </ol>
-            </nav>
-            <!-- Breadcrumb -->
-        </div>
+    <div class="row mb-4">
+      <div class="col-12">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page"><u>Products</u></li>
+          </ol>
+        </nav>
+        <h3>All Products</h3>
+      </div>
     </div>
-    <!-- Heading -->
-  </header>
 
-  <!-- Products -->
-  <section class="container">
+
+
     {% if products %}
+    <!-- Product Grid -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+      {% for item in products %}
+      <div class="col">
+        <a href="{{ item.get_url }}" class="text-decoration-none text-dark">
+          <div class="card h-100 shadow-sm">
+            <div>
 
-      <h3>All Products</h3>
-
-      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
-          {% for item in products %}
-            <div class="col">
-                <a href="{{ item.get_url }}" class="text-decoration-none text-dark">
-                    <div class="card h-100 shadow">
-                        <img src="{{ item.images.url }}" class="card-img-top" style="object-fit: cover; height: 300px;" alt="{{ item.product_name }}">
-                        <div class="card-body d-flex flex-column">
-                          <h5 class="card-title text-center" style="font-family: 'Roboto', sans-serif; font-size: 12px;">{{ item.product_name }}</h5>
-                          <p class="card-text text-center" style="font-family: 'Roboto', sans-serif; font-size: 12px;">Rs: {{ item.price }}</p>
-                            <div class="mt-auto">
-                                <a href="{{ item.get_url }}" class="btn btn-outline-secondary w-100 icon-hover">
-                                    <i class=""></i> View Details
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </a>
+              {% if item.product_images.all %}
+              {% with item.product_images.first as first_image %}
+              <img src="{{ first_image.image.url }}" class="card-img-top img-fluid"
+                style="object-fit: cover; height: 250px;" alt="{{ item.product_name }}">
+              {% endwith %}
+              {% else %}
+              <div class="text-muted small">No image</div>
+              {% endif %}
             </div>
-          {% endfor %}
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title text-center" style="font-size: 14px;">{{ item.product_name }}</h5>
+              <p class="card-text text-center" style="font-size: 14px;">Rs: {{ item.price }}</p>
+              <div class="mt-auto">
+                <a href="{{ item.get_url }}" class="btn btn-outline-secondary w-100">
+                  View Details
+                </a>
+              </div>
+            </div>
+          </div>
+        </a>
       </div>
-
+      {% endfor %}
+    </div>
     {% else %}
+    <div class="text-center">
+      <h3>No products found.</h3>
+    </div>
+    {% endif %}
 
-      <div class="text-center">
+    <div class="center" style="display: flex; justify-content: center;">
+    <nav aria-label="Page navigation example">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <!-- <li class="page-item"><a class="page-link" href="?page=1">First</a></li> -->
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% else %}
+                <!-- <li class="page-item disabled"><a class="page-link" href="#">First</a></li> -->
+                <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+            {% endif %}
 
-        <h3>No products found.</h3>
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                {% else %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
 
-      </div>
-
-    {% endif %}  
-
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ total_pages }}">Last</a></li>
+            {% else %}
+                <li class="page-item disabled"><a class="page-link" href="#">Next</a></li>
+                <!-- <li class="page-item disabled"><a class="page-link" href="#">Last</a></li> -->
+            {% endif %}
+        </ul>
+    </nav>
+</div>
   </div>
-  </section>
-  <!-- Products -->
+
+
+  
 </div>
 
-
-
-
- 
-  
+</div>
 {% endblock content %}

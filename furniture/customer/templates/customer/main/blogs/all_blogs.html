@@ -1,0 +1,45 @@
+{% extends 'base.html' %} {% load static %} {% block content %}
+<div class="container">
+    <div class="interblog">
+        <a href="">
+            <img src="{% static 'images/sofa.jpeg' %}" alt="blogimage" />
+        </a>
+    </div>
+
+    <h3 class="blogtitle">Designs Ideas</h3>
+
+    <div class="breadcrumb-wrapper">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page"><u>Blogs</u></li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="interiorContainer">
+        {% for i in all_interio %}
+
+        <h5 class="blog-title">{{ forloop.counter }}: {{ i.interior_title }} | {{ i.created_at|date:"F j, Y" }}</h5>
+
+        <div class="">
+            <div class="row">
+                <div class="blog-post">
+                    <a href="">
+                        <img src="{{ i.blog_images.url }}" class="interiorImg" alt="Interior Image" />
+                    </a>
+                    <div class="blog-text">
+                        <p class="description">{{ i.interior_description | safe  }}</p>
+                        <!-- <a href="#" class="read-more">Read more</a> -->
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock content %}

@@ -12,11 +12,11 @@
 
   </head>
   <body>
-  {% block content %}
+  {% block admincontent %}
     <div class="container">
         <div class="row justify-content-center">
             <a class="" style="text-align: center; margin-top: 40px;" >
-                <img src="{% static 'images/jblogo.jpg' %}" width="80" height="80" alt="jblogo">
+                <img src="{% static 'images/logo.jpg' %}" width="80" height="80" alt="jblogo">
             </a>
           <div class="col-sm-6">
             <form action="{% url 'login' %}" enctype="multipart/form-data" method="POST">
@@ -53,18 +53,19 @@
               <!-- Register and social buttons -->
               <div class="text-center">
                 <p class="mb-2">Not a member? <a href="{% url 'register' %}" class="text-decoration-none">Register</a></p>
-                <p class="mb-4">or sign up with:</p>
+                <!-- <p class="mb-4">or sign up with:</p> -->
             
-                <div class="d-flex justify-content-center">
+                <!-- <div class="d-flex justify-content-center">
                   <button type="button" class="btn btn-link btn-floating mx-1"><i class="fa fa-facebook-f"></i></button>
                   <button type="button" class="btn btn-link btn-floating mx-1"><i class="fa fa-google"></i></button>
                   <button type="button" class="btn btn-link btn-floating mx-1"><i class="fa fa-twitter"></i></button>
                   <button type="button" class="btn btn-link btn-floating mx-1"><i class="fa fa-github"></i></button>
-                </div>
+                </div> -->
               </div>
+              
             </form>
           </div>
         </div>
       </div>
 
- {% endblock content %}
+ {% endblock admincontent %}

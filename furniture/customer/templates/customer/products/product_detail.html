@@ -1,137 +1,218 @@
 {% extends 'base.html' %}
 
 {% block title %}
-    <title>{{ single_product.product_name }}</title>
+<title>{{ single_product.product_name }}</title>
 {% endblock title %}
+
 {% block content %}
 
 <header>
-  <!-- Heading -->
   <div class="py-2">
-      <div class="container">
-          <!-- Breadcrumb -->
-          <nav aria-label="breadcrumb">
-              <ol class="breadcrumb">
-                  <li class="breadcrumb-item"><a href="#" class="">Home</a></li>
-                  <li class="breadcrumb-item"><a href="{{ single_product.category.get_url }}">{{ single_product.category }}</a></li>
-                  <li class="breadcrumb-item active" aria-current="page"><u>{{ single_product.product_name }}</u></li>
-              </ol>
-          </nav>
-          <!-- Breadcrumb -->
-      </div>
+    <div class="container">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+          <li class="breadcrumb-item"><a href="{{ single_product.category.get_url }}">{{ single_product.category }}</a>
+          </li>
+          <li class="breadcrumb-item active" aria-current="page"><u>{{ single_product.product_name }}</u></li>
+        </ol>
+      </nav>
+    </div>
   </div>
-  <!-- Heading -->
 </header>
 
-  <!-- content -->
-  <section class="py-5">
-    <div class="container my-5">
-      <div class="row gx-5">
-          <aside class="col-lg-6">
-              <div class="border rounded-4 mb-3">
-                  <a data-fslightbox="mygallery" target="_blank" data-type="image" href="{{ single_product.images.url }}">
-                      <img style="max-width: 100%; height: auto;" class="rounded-4" src="{{ single_product.images.url }}" alt="{{ single_product.product_name }}">
-                  </a>
-              </div>
-              <div class="d-flex justify-content-center mb-3">
-                  <a data-fslightbox="mygallery" class="border mx-1 rounded-2" target="_blank" data-type="image" href="{{ single_product.images.url }}">
-                      <img width="60" height="60" class="rounded-2" src="{{ single_product.images.url }}" alt="Thumbnail">
-                  </a>
-                  <!-- Additional thumbnails can be added similarly -->
-              </div>
-              <!-- thumbs-wrap.// -->
-              <!-- gallery-wrap .end// -->
-          </aside>
-          <main class="col-lg-6">
-              <div class="ps-lg-3">
-                  <h1 class="title text-dark">
-                      {{ single_product.product_name }}
-                  </h1>
-                  <div class="d-flex flex-row my-3 align-items-center"> 
-                      
-                      {% if single_product.stock > 0 %}
-                          <span class="text-muted"><i class="fas fa-shopping-basket fa-sm mx-1"></i>{{ single_product.stock }}</span>
-                          <span class="text-success ms-2">In stock</span>
-                      {% else %}
-                          <span class="text-danger ms-2">Out of Stock</span>
-                      {% endif %}
-                  </div>
-  
-                  <div class="mb-3">
-                      <span class="h5">{{ single_product.price }}</span>
-                      <span class="text-muted">/per item</span>
-                  </div>
-  
-                  <p>
-                    <p class="desc">
-                      {{ single_product.description | safe }}
-                      <!-- {{ single_product.description | safe | truncatechars_html:50}} -->
-                  </p>
-  
-                  <hr />
-  
-                  <div class="row mb-4">
-                      <div class="col-md-6">
-                        {% if single_product.stock > 0 %}
-                            {% if in_cart %}
-                                <a href="#" class="btn btn-success shadow-0">
-                                    Added To Cart <i class="fas fa-check"></i>
-                                </a>
-                                <a href="{% url 'cart' %}" class="btn btn-success shadow-0">View Cart</a>
-                            {% else %}
-                                <a href="{% url 'buynow' %}" class="btn btn-warning shadow-0">Buy now</a>
-                                <a href="{% url 'add_cart' single_product.id %}" class="btn btn-primary shadow-0">
-                                    <i class="me-1 fa fa-shopping-basket"></i>Add to cart
-                                </a>
-                            {% endif %}
+<section class="py-4">
+  <div class="container">
+    <div class="row gx-5 gy-4">
 
-                        {% else %}
-                            <div class="alert alert-warning" role="alert">
-                                <h5>Out Of Stock</h5>
-                            </div>
-                        {% endif %}
-                    
-
-
-                      </div>
-                  </div>
+      <!-- Product Image Column -->
+    <div class="col-lg-6 col-md-12">
+      {% if single_product.product_images.all %}
+        <!-- Main Carousel -->
+        <div id="productCarousel" class="carousel slide mb-3" data-bs-ride="carousel">
+          <div class="carousel-inner rounded-4 border" style="max-height: auto;">
+            {% for image in single_product.product_images.all %}
+              <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <a data-fslightbox="mygallery" target="_blank" data-type="image" href="{{ image.image.url }}">
+                  <img class="d-block w-100 rounded-4" 
+                      style="height: auto; object-fit: cover; cursor: pointer;"
+                      src="{{ image.image.url }}" 
+                      alt="{{ single_product.product_name }} - Image {{ forloop.counter }}">
+                </a>
               </div>
-          </main>
-      </div>
-  </div>
+            {% endfor %}
+          </div>
+          
+          <!-- Carousel Controls (only show if more than 1 image) -->
+          {% if single_product.product_images.all.count > 1 %}
+            <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Next</span>
+            </button>
+            
+          {% endif %}
+        </div>
+
+        <!-- Thumbnail Navigation -->
+        
+              
+        <div class="d-flex justify-content-center mb-3 flex-wrap gap-2" id="thumbnailNav">
+          {% if single_product.product_images.all.count > 1 %}
+            <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Next</span>
+            </button>
+            
+            {% for image in single_product.product_images.all %}
+              <button class="btn p-0 border rounded-3 thumbnail-btn {% if forloop.first %}active{% endif %}" 
+                      data-bs-target="#productCarousel" 
+                      data-bs-slide-to="{{ forloop.counter0 }}"
+                      style="width: 50px; height: auto; overflow: hidden;">
+                <img class="img-fluid rounded-3" 
+                    style="width: 100%; height: 100%; object-fit: cover;"
+                    src="{{ image.image.url }}" 
+                    alt="Thumbnail {{ forloop.counter }}">
+              </button>
+            {% endfor %}
+          {% endif %}
   
-  </section>
-  <!-- content -->
-  
-  <section class="bg-light py-4">
-      <div class="row justify-content-center">
-        <div class="col-lg-8 mb-4">
-          <div class="border rounded-2 px-3 py-2 bg-white text-center">
-            <!-- Pills navs -->
-            <ul class="nav nav-pills nav-justified mb-3" id="ex1" role="tablist">
-              <li class="nav-item" role="presentation">
-                <a class="nav-link active" id="ex1-tab-1" data-bs-toggle="pill" href="#ex1-pills-1" role="tab" aria-controls="ex1-pills-1" aria-selected="true">Specification</a>
-              </li>
-            </ul>
-            <!-- Pills navs -->
-  
-            <!-- Pills content -->
-            <div class="tab-content" id="ex1-content">
-              <div class="tab-pane fade show active" id="ex1-pills-1" role="tabpanel" aria-labelledby="ex1-tab-1">
-                <div class="text-start">
-                  {{ single_product.specification | safe }}  
+</div>
+
+        <!-- Image Counter -->
+        <div class="text-center mb-3">
+          <small class="text-muted">
+            <span id="currentSlide">1</span> of {{ single_product.product_images.all.count }} images
+          </small>
+        </div>
+
+      {% else %}
+        <!-- No Images Available -->
+        <div class="border rounded-4 mb-3 d-flex align-items-center justify-content-center" 
+            style="height: 400px; background-color: #f8f9fa;">
+          <div class="text-center text-muted">
+            <i class="fas fa-image fa-3x mb-3"></i>
+            <h5>No Images Available</h5>
+            <p class="mb-0">Product images will appear here</p>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+      <!-- Product Details Column -->
+      <div class="col-lg-6 col-md-12 d-flex flex-column">
+        <div>
+          <h1 class="product-title">{{ single_product.product_name }}</h1>
+
+          <p>
+            {% if single_product.stock > 0 %}
+            <span class="text-success">In stock</span>
+            {% else %}
+            <span class="text-danger">Out of Stock</span>
+            {% endif %}
+          </p>
+
+          <div class="mb-3">
+            <span class="h5">Rs {{ single_product.price }}</span>
+          </div>
+
+          <p class="desc">
+            {{ single_product.specification | safe }}
+          </p>
+
+          <hr>
+        </div>
+
+        <!-- Action Buttons -->
+        <footer class="mt-auto">
+          <div class="row mb-4">
+            <div class="col-12">
+              {% if single_product.stock > 0 %}
+              {% if in_cart %}
+              <div class="input-group mb-3" style="max-width: 160px;">
+                <a href="{% url 'remove_cart' single_product.id %}" class="btn btn-outline-secondary"
+                  type="button">-</a>
+                <input type="text" name="quantity" class="form-control text-center" value="{{ cart_item_quantity }}"
+                  readonly>
+                <a href="{% url 'add_cart' single_product.id %}" class="btn btn-outline-secondary" type="button">+</a>
+              </div>
+
+              <a href="{% url 'cart' %}" class="btn btn-success w-100">View Cart</a>
+              {% else %}
+              <div class="row g-2">
+                <div class="col-12 col-sm-6">
+                  <a href="{% url 'buynow' %}" class="btn btn-danger w-100">Buy now</a>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <a href="{% url 'add_cart' single_product.id %}" class="btn btn-primary w-100">Add to Cart</a>
                 </div>
               </div>
+              {% endif %}
+              {% else %}
+              <div class="alert alert-warning mt-3" role="alert">
+                <h5>Out Of Stock</h5>
+              </div>
+              {% endif %}
             </div>
-            <!-- Pills content -->
           </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="card mt-5">
+      <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" id="productTab" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active" id="features-tab" data-bs-toggle="tab" data-bs-target="#features"
+              type="button" role="tab" aria-controls="features" aria-selected="true">
+              Features
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" id="delivery-tab" data-bs-toggle="tab" data-bs-target="#delivery" type="button"
+              role="tab" aria-controls="delivery" aria-selected="false">
+              Delivery
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link" id="returns-tab" data-bs-toggle="tab" data-bs-target="#returns" type="button"
+              role="tab" aria-controls="returns" aria-selected="false">
+              Reviews
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card-body tab-content" id="productTabContent">
+        <!-- Features Tab -->
+        <div class="tab-pane fade show active" id="features" role="tabpanel" aria-labelledby="features-tab">
+          <p>{{ single_product.description | safe }}</p>
+        </div>
+
+        <!-- Delivery Tab -->
+        <div class="tab-pane fade" id="delivery" role="tabpanel" aria-labelledby="delivery-tab">
+          <p>We offer fast and reliable delivery within 3–5 business days. Tracking will be provided after shipment.</p>
+        </div>
+
+        <!-- Returns Tab -->
+        <div class="tab-pane fade" id="returns" role="tabpanel" aria-labelledby="returns-tab">
+          <a class="btn btn-danger" href="{% url 'reviews' %}">Write a review</a>
         </div>
       </div>
     </div>
-  </section>
-  
-  
+
+
+
+  </div>
+</section>
+
+
 
 {% endblock content %}
-
-

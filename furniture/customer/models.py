@@ -70,3 +70,14 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return '{} {}'.format(self.order.id, self.order.tracking_no , self.product)
+    
+
+class Review(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reviews')
+    name = models.CharField(max_length=100)  # Reviewer name
+    rating = models.PositiveIntegerField(choices=[(i, i) for i in range(1, 6)])
+    comment = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.name} - {self.product.product_name} ({self.rating})"

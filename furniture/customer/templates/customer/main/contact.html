@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+{% block title %}
+  <title>Contact</title>
+{% endblock title %}
+
+
+{% block customcss %}
+
+
+{% endblock customcss %}
+
+{% block content %}
+
+<h3 style="text-align: center;">Contact Us</h3>
+
+<div class="container">
+  
+  <form method="POST" enctype="multipart/form-data"  action="#">
+    <fieldset>
+      {% csrf_token %}
+      <div>
+        <label for="fname"  class="form-label mt-4">First Name</label>
+        <input type="text" class="form-control" id="fname" name="firstname" placeholder="Your name..">
+      </div>
+    
+      <div>
+        <label for="lname" class="form-label mt-4">Last Name</label>
+        <input type="text" class="form-control" id="lname" name="lastname" placeholder="Your last name..">
+      </div>
+        
+      <div>
+        <label for="exampleInputEmail1" class="form-label mt-4">Email address</label>
+        <input type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Enter email">
+        <small id="emailHelp" class="form-text text-muted">We'll never share your email with anyone else.</small>
+      </div>
+      
+      <div>
+        <label for="exampleSelect1" class="form-label mt-4">Country</label>
+        <select class="form-select" id="exampleSelect1">
+          <option value="kathmandu">Kathmandu</option>
+          <option value="bhaktapur">Bhaktapur</option>
+          <option value="Lalitpur">Lalitpur</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="subject" class="form-label mt-4">Subject</label>
+        <textarea id="subject" name="subject" class="form-control" placeholder="Write something.."></textarea>
+      </div>
+
+      <div style="padding-top: 10px; padding-bottom: 10px; text-align: center;">
+        <input type="submit" class="btn btn-primary" value="Submit">
+      </div>
+    
+  </form>
+
+    
+</div> 
+
+{% endblock content %}
